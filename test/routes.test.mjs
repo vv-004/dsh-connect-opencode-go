@@ -42,6 +42,9 @@ const ctx = {
     registerModelDiscovery: () => () => {},
   },
   on: () => () => {},
+  // The injected scope carries the resolved service as a property, which is
+  // how the plugin reaches it (scope.webServer), not through ctx.get().
+  inject: (names, callback) => callback({ ...ctx, webServer: ctx.get('webServer') }),
 }
 
 const { apply, USAGE_PATH, KEY_PATH } = await import('../lib/index.js')
