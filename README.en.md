@@ -51,6 +51,32 @@ dsh plugin install ./dsh-connect-opencode-go
 
 or point the Plugin Manager at the package directory.
 
+**One more step** after installing: enable the route in the profile's
+`llm-pi-ai` configuration, or the Settings row will not appear. In the profile's
+`cordis.patch.yml`:
+
+```yaml
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      opencode-go:
+        apiKeyEnv: OPENCODE_API_KEY
+```
+
+Why: upstream `@deepseek-ai/dsh-llm-pi-ai` already ships a complete
+`opencode-go` provider (four protocols, the required `x-opencode-session`
+header, and a model directory with context windows, output caps, reasoning
+levels and per-token cost), but it activates **only when the profile configures
+it**. The Settings page lists configured providers only, so a dormant catalog
+entry is never shown. Add the row and restart the harness.
+
+This bundle deliberately does not declare the route itself — doing so makes the
+two plugins refuse each other with `DUPLICATE_DIRECTORY`. It contributes what
+pi-ai does not have: the key card, the allowance strip, the usage panel and
+local token accounting. In a profile that has not enabled pi-ai's provider, the
+connector registers its own fallback adapter and works alone.
+
 ## Get an API key
 
 1. Open the [OpenCode Console](https://opencode.ai/console) and subscribe to Go,

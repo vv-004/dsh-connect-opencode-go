@@ -42,6 +42,27 @@ dsh plugin install ./dsh-connect-opencode-go
 
 也可以让 Plugin Manager 指向这个包目录。
 
+安装后**还需要一步**：把 `opencode-go` 加进 profile 的 `llm-pi-ai` 配置，设置页才会
+出现这一行。在 profile 的 `cordis.patch.yml` 里：
+
+```yaml
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      opencode-go:
+        apiKeyEnv: OPENCODE_API_KEY
+```
+
+原因是：上游 `@deepseek-ai/dsh-llm-pi-ai` 已经自带一个完整的 `opencode-go` 供应商
+（四种协议、必需的 `x-opencode-session` 头、带上下文窗口/输出上限/推理档位/token 价格的
+模型目录），但它**只在 profile 配置了它时才激活**。设置页只列出已配置的供应商，所以
+目录里的休眠条目不显示。加这一行即可，然后重启 harness。
+
+本插件不重复声明这个路由（否则会和 pi-ai 互相报 `DUPLICATE_DIRECTORY`），它提供的是
+pi-ai 没有的部分：填 Key 的卡片、额度条、用量面板、本地 token 统计。如果 profile 里
+没有启用 pi-ai 的那个供应商，插件会自己注册一个兜底适配器，单独也能用。
+
 ## 获取 API Key
 
 1. 打开 [OpenCode Console](https://opencode.ai/console)，订阅 Go、Go Plus 或 Go

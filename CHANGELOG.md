@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.1.1
+
+Make the connector a surface for pi-ai's route instead of a second adapter.
+
+- **The Settings row now appears.** `@deepseek-ai/dsh-llm-pi-ai` ships a
+  complete `opencode-go` provider (four protocols, the required
+  `x-opencode-session` header, and a model directory with context windows,
+  output caps, reasoning levels and per-token cost), but that provider only
+  activates when the profile configures it. The Settings page lists
+  configured providers only, so a dormant catalog entry never appeared there.
+  The documented fix is one row in the profile:
+
+  ```yaml
+  - id: llm-pi-ai
+    name: "@deepseek-ai/dsh-llm-pi-ai"
+    config:
+      providers:
+        opencode-go:
+          apiKeyEnv: OPENCODE_API_KEY
+  ```
+
+- **The adapter is now a fallback.** It is registered only when no other plugin
+  serves the route, so the connector still works in a profile that has not
+  enabled pi-ai's provider, and never collides with it when both are present.
+- **Token accounting moved to `llm/stream`.** The connector folds every settled
+  `opencode-go` stream into its totals regardless of which adapter served it, so
+  the panel counts pi-ai's traffic too.
+
 ## 1.1.0
 
 The connector now has a settings card, an allowance strip and a detail panel.
