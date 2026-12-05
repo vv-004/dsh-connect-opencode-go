@@ -22,13 +22,20 @@ is enabled — this plugin reports what happened rather than hiding it.
   keeps the picker populated before the first fetch, offline, or while signed
   out. Decision and embedding models are filtered out because the harness routes
   chat streams only.
+- **A settings card that stores the key.** Paste the Console API key under
+  **Settings → Models → OpenCode Go**. It is verified against the Go gateway
+  before storage — a 401 is refused on the spot instead of being saved — and can
+  be removed from the same card.
+- **An allowance strip under the composer** while a Go model is selected.
+- **Click the strip for the full panel:** large meters with reset times and a
+  note per window, plus a "this process" block counting requests and
+  input/output/cached/reasoning tokens, broken down by model. Go's `/v1/usage`
+  reports percentages only, so token volume is folded locally as each stream
+  settles.
 - **Correct session identity.** Go asks every client to send a stable
   conversation id in `x-opencode-session` so requests route consistently and the
   prompt cache is reused. The adapter sends the harness Session id on every
   request.
-- **Allowance readout.** `GET /v1/usage` is proxied through the plugin's own
-  Host route and rendered in `conversation.composer.dock` — only while the
-  session's selected model belongs to this route.
 - **Reasoning levels.** The efforts each model advertises (`low`, `high`, `max`,
   …) become selectable harness reasoning efforts, and are forwarded as
   `reasoning_effort`.
@@ -50,13 +57,27 @@ or point the Plugin Manager at the package directory.
    Go Plus, or Go Teams.
 2. Under **Account → Personal API keys**, click **Add API key**, choose the
    workspace that holds the Go subscription, and copy the key (`oc_sk_…`).
-3. Store it in the harness:
+3. Store it in the harness — any one of:
 
-   - **Models page** — write `OPENCODE_API_KEY` through the credentials service
-     (the recommended path: the key never enters a configuration file), or
+   - **Settings page** (recommended): paste it into **Settings → Models →
+     OpenCode Go**. The plugin verifies it against the Go gateway first and
+     refuses a 401; a good key is written to the credentials service, so it never
+     enters a configuration file.
+   - **Models page**: write `OPENCODE_API_KEY` through the credentials service.
    - export `OPENCODE_API_KEY` in the environment that launches the harness.
 
-Then pick a Go model in the model selector. The route is `opencode-go`.
+Then pick a Go model in the model selector. The route is `opencode-go`; while it
+is selected, the allowance strip appears under the composer.
+
+## Surfaces
+
+| Where | What |
+|---|---|
+| Settings → Models → OpenCode Go | Enter, reveal or remove the Console API key; shows whether it is configured and whether it came from storage or the environment |
+| Under the composer (Go model selected) | `Go · 5h 12% · Week 30% · Month 5%`; click to open the panel |
+| The panel | Large meters per window with reset times and notes; this process's request and token counts; per-model breakdown |
+
+The panel closes on Escape or by clicking the backdrop.
 
 ## Configure
 
@@ -96,10 +117,20 @@ The Loader row accepts:
 
 - **A Go key is not an OpenCode sign-in.** This plugin authenticates with a
   Console API key; it does not perform the TUI's `/connect` browser flow.
+- **The directory row comes from `llm-pi-ai`.** Upstream
+  `@deepseek-ai/dsh-llm-pi-ai` already declares an `opencode-go` route in its
+  installed catalog (same `OPENCODE_API_KEY`), so this bundle contributes no
+  directory entry — only the adapter and the surfaces. Declaring it again would
+  make the two plugins refuse each other with `DUPLICATE_DIRECTORY`. If your
+  profile also configures `opencode-go` under `llm-pi-ai`'s `providers`, that
+  adapter is adopted instead.
 - **Free-tier chat models stay unavailable.** Console returns HTTP 403 for them
   outside OpenCode itself; a Go subscription or pay-as-you-go credit is required.
 - **The allowance readout needs the Host route.** Without the `webServer`
   service the provider still works; only the readout is absent.
+- **Token counts are local.** Go reports allowance percentages only, so the
+  plugin folds each stream's `usage`; the counters reset when the harness
+  restarts.
 - **Usage is billed to your workspace.** Requests made here count against the
   same Go allowance as the OpenCode app.
 
