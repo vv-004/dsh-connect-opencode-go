@@ -1,0 +1,72 @@
+{
+  "name": "dsh-connect-opencode-go",
+  "displayName": "DSH Connect OpenCode Go",
+  "description": "把 OpenCode Go 订阅（$10/月固定额度）接入 DeepSeek Harness：用 Console API Key 调用 Go 网关上的全部对话模型，并在输入框下方显示 5 小时 / 每周 / 每月额度用量。",
+  "version": "1.0.0",
+  "author": "dsh-connect-opencode-go contributors",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "opencode",
+    "opencode-go",
+    "model-provider",
+    "usage"
+  ],
+  "type": "module",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "icon": "icons/opencode-go.svg",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icons/opencode-go.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "icons",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings-plugins",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "platform": "web"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vv-004/dsh-connect-opencode-go.git"
+  },
+  "homepage": "https://github.com/vv-004/dsh-connect-opencode-go#readme",
+  "bugs": {
+    "url": "https://github.com/vv-004/dsh-connect-opencode-go/issues"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.4 <5.0.0",
+    "@deepseek-ai/dsh-llm": ">=0.1.7-rc.1 <0.3.0-0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "title": "OpenCode Go",
+    "description": "Route DeepSeek Harness through an OpenCode Go subscription: every Go chat model becomes a DSH provider route, authenticated with an OpenCode Console API key, with a 5-hour / weekly / monthly allowance readout under the composer."
+  },
+  "usage": {
+    "label": "Go",
+    "rolling": "5h",
+    "weekly": "Week",
+    "monthly": "Month",
+    "loading": "Reading OpenCode Go allowance…",
+    "unavailable": "OpenCode Go allowance unavailable",
+    "noKey": "Store an OpenCode Console API key (OPENCODE_API_KEY) to use Go models."
+  }
+}

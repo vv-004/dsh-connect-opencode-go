@@ -1,0 +1,8 @@
+# dsh bundle patch: inserts this plugin into a profile's layer stack.
+#
+# The row registers the `opencode-go` provider route on the shared `llm`
+# service. It does not change the profile's default model: pick a Go model in
+# the model selector after the API key is stored.
+- insert:
+    - id: dsh-connect-opencode-go
+      name: 'dsh-connect-opencode-go'
