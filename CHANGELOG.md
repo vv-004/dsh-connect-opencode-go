@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.4.6
+
+- **The panel marks a derived allowance as an estimate.** The host has always
+  flagged `balance.estimated`, but the meter printed the derived plan allowance
+  as a fact. It now renders `≈ $7.77 allowance est.` instead.
+
+## 1.4.5
+
+Repair the connector against DSH 0.3.0-rc.1 after the upgrade broke it.
+
+- **Namespaced routes opt out of Peer admission.** Since DSH 0.3.0 a named route
+  defaults to `auth: 'required'`, so the three plugin routes (`/usage`, `/key`,
+  `/models`) answered 401 to the plugin's own UI. They now declare
+  `anonymous` and keep their own loopback origin check on writes.
+- **The `llm-pi-ai` row is addressed by `options.id`.** A row a bundle inserts
+  carries no `options.name`, so matching on the module name found nothing and
+  every profile write silently became a no-op. Both `llm-pi-ai` and
+  `include:llm-pi-ai` are accepted.
+- **The route configuration restores itself.** When an upgrade rewrites the
+  profile and drops the provider row, the plugin writes the minimum
+  `providers.opencode-go` entry through `configEditor.editRow`, logs what it
+  found when the row is not addressable, and reports whether the route is
+  served; the models route retries the restore once.
+- **Manifest compatibility.** `engines.dsh` declares
+  `>=0.2.2-rc.5 <0.4.0-0`, and the `@deepseek-ai/dsh-llm <0.3.0-0` peer that
+  made a 0.3.0 profile refuse the bundle is gone.
+- **The client manifest drops a package 0.3.0 no longer ships**
+  (`@deepseek-ai/dsh-client-ui-settings-plugins`) and lists the shipped
+  settings, slots, renderer, primitives and locale modules instead.
+- **The key card no longer calls a stored key an environment variable.**
+  `credentials.describe` reports `source: 'file'` for DSH's own credentials
+  file and `'env'` for an inherited process variable; only `env` is reported as
+  external.
+- **Smaller repairs.** The User-Agent reports the installed version instead of
+  a hardcoded `1.0.0`, `imageRequestTarget` returns the 0.3.0
+  `ImageRequestTarget` shape, and the ledger block is called a local ledger
+  because the totals live in `DSH_HOME`, not in one workspace.
+
+## 1.2.0 – 1.4.4
+
+- Pick which Go models reach the model picker, by writing the route's `models`
+  list through `configEditor`.
+- Offer only models this route can resolve, and say why a model cannot be
+  selected instead of hiding it.
+- Estimate the monthly dollar allowance from the reported percentage and this
+  connector's own spend, and keep the workspace totals in `DSH_HOME` so a
+  restart does not clear them.
+
 ## 1.1.1
 
 Make the connector a surface for pi-ai's route instead of a second adapter.

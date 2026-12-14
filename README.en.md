@@ -4,11 +4,11 @@ English | [中文](README.md)
 
 Use your **OpenCode Go** subscription inside DeepSeek Harness.
 
-The plugin registers the `opencode-go` provider route on the harness LLM service
-and streams Chat Completions requests to the Go gateway
-(`https://opencode.ai/inference/go`). Every Go chat model then appears in the
-harness model picker, and a small allowance readout under the composer shows how
-much of the 5-hour, weekly, and monthly limits the plan has consumed.
+The `opencode-go` route itself is served by upstream
+`@deepseek-ai/dsh-llm-pi-ai`. This plugin is its surfaces and its ledger: paste the
+Console API key in Settings, watch the 5-hour, weekly, and monthly allowance under
+the composer, open the usage panel, and keep every settled stream's usage in a
+local ledger. Every Go chat model appears in the harness model picker.
 
 Go is a fixed-price subscription ($10/month for **Go**, $40/month for
 **Go Plus**), not a per-token balance. Once the monthly allowance is spent, Go
@@ -17,30 +17,28 @@ is enabled — this plugin reports what happened rather than hiding it.
 
 ## What you get
 
-- **One provider route, every Go model.** The model directory is fetched from
-  `GET /v1/models` and refreshed every five minutes; a captured fallback catalog
-  keeps the picker populated before the first fetch, offline, or while signed
-  out. Decision and embedding models are filtered out because the harness routes
-  chat streams only.
+- **Every Go model.** The model directory is fetched from `GET /v1/models` and
+  refreshed every five minutes; a captured fallback catalog keeps the picker
+  populated before the first fetch, offline, or while signed out. Decision and
+  embedding models are filtered out because the harness routes chat streams only,
+  and a model this route cannot resolve is reported with its reason instead of
+  being offered.
 - **A settings card that stores the key.** Paste the Console API key under
   **Settings → Models → OpenCode Go**. It is verified against the Go gateway
   before storage — a 401 is refused on the spot instead of being saved — and can
   be removed from the same card.
 - **An allowance strip under the composer** while a Go model is selected.
 - **Click the strip for the full panel:** large meters with reset times and a
-  note per window, plus a "this process" block counting requests and
+  note per window, plus a "local ledger" block counting requests and
   input/output/cached/reasoning tokens, broken down by model. Go's `/v1/usage`
   reports percentages only, so token volume is folded locally as each stream
-  settles.
-- **Correct session identity.** Go asks every client to send a stable
-  conversation id in `x-opencode-session` so requests route consistently and the
-  prompt cache is reused. The adapter sends the harness Session id on every
-  request.
-- **Reasoning levels.** The efforts each model advertises (`low`, `high`, `max`,
-  …) become selectable harness reasoning efforts, and are forwarded as
-  `reasoning_effort`.
-- **Images.** Models that advertise image input receive the request images the
-  harness already stored; text-only models get a stable handle line instead.
+  settles and stored in `DSH_HOME/opencode-go-totals.json`, which survives a
+  restart.
+- **The route comes from pi-ai.** The four protocols, the required
+  `x-opencode-session` header, reasoning efforts and image input are implemented
+  by pi-ai's `opencode-go` provider; this plugin adds what it lacks: the key card,
+  the allowance strip, the usage panel, local token accounting, and the model
+  filter.
 
 ## Install
 
@@ -72,10 +70,10 @@ it**. The Settings page lists configured providers only, so a dormant catalog
 entry is never shown. Add the row and restart the harness.
 
 This bundle deliberately does not declare the route itself — doing so makes the
-two plugins refuse each other with `DUPLICATE_DIRECTORY`. It contributes what
-pi-ai does not have: the key card, the allowance strip, the usage panel and
-local token accounting. In a profile that has not enabled pi-ai's provider, the
-connector registers its own fallback adapter and works alone.
+two plugins refuse each other with `DUPLICATE_DIRECTORY`. If an upgrade rewrites
+the profile and drops that row, the plugin writes the minimal configuration back
+through `configEditor` at startup and logs what it did; when it cannot, the
+models page reports that the route is not served.
 
 ## Get an API key
 
@@ -101,7 +99,7 @@ is selected, the allowance strip appears under the composer.
 |---|---|
 | Settings → Models → OpenCode Go | Enter, reveal or remove the Console API key; shows whether it is configured and whether it came from storage or the environment |
 | Under the composer (Go model selected) | `Go · 5h 12% · Week 30% · Month 5%`; click to open the panel |
-| The panel | Large meters per window with reset times and notes; this process's request and token counts; per-model breakdown |
+| The panel | Large meters per window with reset times and notes; the local ledger's request and token counts; per-model breakdown |
 
 The panel closes on Escape or by clicking the backdrop.
 
@@ -119,6 +117,11 @@ The Loader row accepts:
 | `sessionHeader` | `true` | Send `x-opencode-session` with the harness Session id |
 | `retryPolicy` | normal, 5 retries | Retry policy executed by `dsh-llm-retry` |
 
+While pi-ai serves the route, this bundle uses only `apiKeyEnv`, `displayName` and
+`baseURL` (catalog reads and key verification); `models` is written into pi-ai's
+row by the model panel, and `reasoning`, `sessionHeader` and `retryPolicy` belong
+to the built-in adapter, which has no effect while pi-ai serves the route.
+
 ```yaml
 - id: dsh-connect-opencode-go
   name: 'dsh-connect-opencode-go'
@@ -128,6 +131,10 @@ The Loader row accepts:
 ```
 
 ## Failure codes
+
+These codes come from the built-in adapter's gateway implementation. While pi-ai
+serves the route, gateway errors come from pi-ai's own implementation and these
+codes do not appear.
 
 | Situation | Code |
 |---|---|
@@ -146,17 +153,16 @@ The Loader row accepts:
 - **The directory row comes from `llm-pi-ai`.** Upstream
   `@deepseek-ai/dsh-llm-pi-ai` already declares an `opencode-go` route in its
   installed catalog (same `OPENCODE_API_KEY`), so this bundle contributes no
-  directory entry — only the adapter and the surfaces. Declaring it again would
-  make the two plugins refuse each other with `DUPLICATE_DIRECTORY`. If your
-  profile also configures `opencode-go` under `llm-pi-ai`'s `providers`, that
-  adapter is adopted instead.
+  directory entry and registers no adapter — only the surfaces, the accounting
+  and the model filter. If your profile also configures `opencode-go` under
+  `llm-pi-ai`'s `providers`, that adapter is adopted instead.
 - **Free-tier chat models stay unavailable.** Console returns HTTP 403 for them
   outside OpenCode itself; a Go subscription or pay-as-you-go credit is required.
 - **The allowance readout needs the Host route.** Without the `webServer`
   service the provider still works; only the readout is absent.
 - **Token counts are local.** Go reports allowance percentages only, so the
-  plugin folds each stream's `usage`; the counters reset when the harness
-  restarts.
+  plugin folds each stream's `usage` into `DSH_HOME/opencode-go-totals.json`; it
+  is kept per harness home, not per session or workspace.
 - **Usage is billed to your workspace.** Requests made here count against the
   same Go allowance as the OpenCode app.
 

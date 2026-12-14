@@ -41,7 +41,7 @@ export declare class OpenCodeGoAdapter {
   providerInfo(provider: string): { id: string; name: string }
   providerRetryPolicy(): undefined
   imageRequestPricing(): undefined
-  imageRequestTarget(_provider: string, _model: string, image: { width: number; height: number; bytes: number }): { width: number; height: number; maxBytes: number }
+  imageRequestTarget(_provider: string, _model: string, image: { width: number; height: number; bytes: number }): { width: number; height: number; maxImageBytes: number; imageTargetBytes: number }
   refreshCatalog(signal?: AbortSignal): Promise<GoCatalogModel[]>
   listModels(provider: string): Promise<{ provider: string; id: string; name: string; description?: string; inputModalities: ('text' | 'image')[] }[]>
   resolveModel(provider: string, model: string, signal?: AbortSignal): Promise<Record<string, unknown>>
@@ -69,5 +69,5 @@ export interface OpenCodeGoDependencies {
 /** This plugin needs the LLM registry. */
 export declare const inject: string[]
 
-/** Mount the provider route, its model discovery, and its usage route. */
+/** Mount the connector's surfaces: totals, discovery, route self-check and Host routes. */
 export declare function apply(ctx: unknown, config: unknown): void

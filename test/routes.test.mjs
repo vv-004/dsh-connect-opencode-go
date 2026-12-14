@@ -56,6 +56,16 @@ const keyRoute = handlers.find((route) => route.path === KEY_PATH)
 assert.ok(usageRoute !== undefined, 'the usage route is mounted')
 assert.ok(keyRoute !== undefined, 'the key route is mounted')
 
+/*
+ * Since DSH 0.3.0 a named route defaults to `required`, which refuses any
+ * request without an admitted Peer — the plugin's own UI then receives 401.
+ * Every route here serves loopback UI traffic and enforces its own origin
+ * check, so all of them must opt into `anonymous`.
+ */
+for (const route of handlers) {
+  assert.equal(route.auth, 'anonymous', `${route.path} must opt out of Peer-required admission`)
+}
+
 /** Invoke one route handler with a synthetic request and capture the response. */
 async function call(route, { method = 'GET', body, origin } = {}) {
   const chunks = body === undefined ? [] : [Buffer.from(JSON.stringify(body), 'utf8')]
